@@ -358,4 +358,28 @@ tests/test_jednostkowe.py	| Testy jednostkowe |	26 |	Hashowanie i weryfikacja ha
 tests/test_integracyjne.py |	Testy integracyjne |	5 |	Wieloetapowe scenariusze użytkownika łączące kilka funkcji w jednym przepływie: pełny cykl życia zadania (rejestracja → /me → dodanie zadania → pobranie listy → oznaczenie jako wykonane), zarządzanie wieloma zadaniami i usuwanie, odporność stanu bazy na błędy walidacji, izolacja danych między dwoma użytkownikami oraz kontrola dostępu ról (użytkownik vs administrator).
 tests/test_bezpieczenstwo.py |	Scenariusze bezpieczeństwa |	11 |	Ochrona przed nieautoryzowanym dostępem bez tokenu JWT (401), izolacja danych użytkowników (BOLA/IDOR — brak możliwości podglądu, edycji i usunięcia cudzych zadań, kod 404), blokada dostępu zwykłego użytkownika do panelu administratora (403) oraz filtrowanie i ukrywanie wrażliwych kolumn (password_hash, tokeny, klucze API).
 tests/test_endpoint.py |	Test endpointu |	1 |	Sprawdzenie dostępności i poprawności odpowiedzi endpointu diagnostycznego GET /api/health (status HTTP 200 oraz payload {"status": "ok"}).
+
+---
+
+## Ciągła integracja (CI)
+
+### Wykorzystane narzędzie i lokalizacja konfiguracji
+- **Narzędzie CI:** GitHub Actions
+- **Plik konfiguracyjny:** `.github/workflows/ci.yml`
+
+### Jak działa potok CI w projekcie
+Potok ciągłej integracji (`CI Pipeline`) uruchamia się automatycznie przy każdym zdarzeniu `push` oraz `pull_request` kierowanym do gałęzi `main`. Weryfikuje on poprawność nowej wersji kodu w dwóch równoległych zadaniach (jobach) na środowisku `ubuntu-latest`:
+
+1. **`test-backend` (Backend Tests):**
+   - pobiera kod z repozytorium (`actions/checkout`),
+   - konfiguruje środowisko Python 3.10 (`actions/setup-python`),
+   - instaluje zależności aplikacji oraz `pytest` z pliku `backend/requirements.txt`,
+   - uruchamia cały zestaw testów automatycznych backendu poleceniem `pytest -v`.
+2. **`test-frontend` (Frontend Build & Tests):**
+   - pobiera kod z repozytorium (`actions/checkout`),
+   - konfiguruje środowisko Node.js 18 (`actions/setup-node`),
+   - instaluje zależności frontendowe (`npm install`),
+   - buduje aplikację (`npm run build`), sprawdzając poprawność kompilacji kodu React/Vite.
+
+Jeśli którykolwiek krok zakończy się błędem (np. nie przejdzie test jednostkowy/integracyjny lub aplikacja nie zbuduje się poprawnie), potok zwraca status niepowodzenia i blokuje przyjęcie zmian w Pull Requeście.
 ---
