@@ -21,7 +21,7 @@ def create_app():
 
     @app.get("/api/health")
     def health():
-        return jsonify(status="temporary-broken")
+        return jsonify(status="ok")
 
     with app.app_context():
         db.create_all()
